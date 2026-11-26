@@ -1,0 +1,2497 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b0f2a" />
+    <title>Gift Breaker</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #07091c;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      #stage {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 540px;
+        height: 960px;
+        transform-origin: 0 0;
+        overflow: hidden;
+        background: #0d1236;
+      }
+      #cv {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .scr {
+        position: absolute;
+        inset: 0;
+        display: none;
+      }
+      .scr.on {
+        display: block;
+      }
+      #bal {
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        top: 12px;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        background: linear-gradient(180deg, #232a66, #11153a);
+        border: 3px solid #ffd76a;
+        border-radius: 24px;
+        color: #fff;
+        font-weight: 900;
+        font-size: 46px;
+        letter-spacing: 1px;
+        box-shadow:
+          0 5px 0 #0008,
+          0 0 24px #ffcc4455;
+        cursor: pointer;
+        z-index: 5;
+        text-shadow: 0 3px 0 #000;
+      }
+      #bal img {
+        width: 58px;
+        height: 58px;
+      }
+      #bal small {
+        position: absolute;
+        left: 18px;
+        top: 8px;
+        font-size: 12px;
+        letter-spacing: 2px;
+        opacity: 0.6;
+        text-shadow: none;
+      }
+      #bal.bump {
+        animation: bump 0.22s;
+      }
+      @keyframes bump {
+        50% {
+          transform: scale(1.04);
+        }
+      }
+      /* claim panel */
+      #win {
+        background: rgba(5, 7, 20, 0.72);
+        z-index: 6;
+      }
+      .panel {
+        position: absolute;
+        left: 40px;
+        right: 40px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: linear-gradient(180deg, #232a66, #11153a);
+        border-radius: 30px;
+        border: 3px solid #ffd76a;
+        padding: 56px 26px 28px;
+        text-align: center;
+        color: #fff;
+        box-shadow: 0 20px 60px #000c;
+        animation: pop 0.35s cubic-bezier(0.2, 1.5, 0.4, 1);
+      }
+      @keyframes pop {
+        from {
+          transform: translateY(-50%) scale(0.6);
+          opacity: 0;
+        }
+      }
+      .xbtn {
+        position: absolute;
+        right: 14px;
+        top: 14px;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: #ffffff1a;
+        color: #fff;
+        font-size: 22px;
+        font-weight: 900;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+      .panel h2 {
+        font-size: 36px;
+        font-weight: 900;
+        letter-spacing: 1px;
+        text-shadow: 0 3px 0 #000;
+      }
+      .reward {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin: 16px 0 22px;
+        font-size: 54px;
+        font-weight: 900;
+        color: #ffd76a;
+        text-shadow: 0 4px 0 #6b4300;
+      }
+      .reward img {
+        width: 64px;
+        height: 64px;
+      }
+      .panel label {
+        display: block;
+        text-align: left;
+        font-size: 17px;
+        font-weight: 700;
+        opacity: 0.85;
+        margin: 0 4px 8px;
+      }
+      .inp {
+        display: flex;
+        align-items: center;
+        background: #fff;
+        border-radius: 18px;
+        padding: 6px 6px 6px 16px;
+        gap: 6px;
+      }
+      .inp b {
+        color: #999;
+        font-size: 24px;
+      }
+      .inp input {
+        flex: 1;
+        min-width: 0;
+        border: none;
+        outline: none;
+        font-size: 24px;
+        font-weight: 700;
+        color: #111;
+        background: transparent;
+        padding: 10px 0;
+        user-select: text;
+        -webkit-user-select: text;
+      }
+      .inp button {
+        border: none;
+        border-radius: 13px;
+        background: #161823;
+        color: #fff;
+        font-weight: 800;
+        font-size: 18px;
+        padding: 13px 16px;
+        cursor: pointer;
+      }
+      #claim {
+        margin-top: 20px;
+        width: 100%;
+        height: 72px;
+        border: none;
+        border-radius: 36px;
+        background: linear-gradient(180deg, #3ef9a0, #12c46b);
+        color: #fff;
+        font-size: 28px;
+        font-weight: 900;
+        letter-spacing: 1px;
+        box-shadow: 0 6px 0 #0a6e3c;
+        cursor: pointer;
+        text-shadow: 0 2px 0 #0a6e3c;
+      }
+      #claim:disabled {
+        background: #4a4f80;
+        box-shadow: 0 6px 0 #2a2d50;
+        text-shadow: none;
+        opacity: 0.8;
+      }
+      /* loading */
+      #load {
+        background: #0f0f14;
+        color: #fff;
+        text-align: center;
+        z-index: 7;
+      }
+      .ring {
+        position: absolute;
+        left: 50%;
+        top: 33%;
+        width: 150px;
+        height: 150px;
+        margin: -75px 0 0 -75px;
+        border-radius: 50%;
+        border: 7px solid #ffffff18;
+        border-top-color: #fe2c55;
+        border-right-color: #25f4ee;
+        animation: rot 0.8s linear infinite;
+      }
+      @keyframes rot {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .lav {
+        position: absolute;
+        left: 50%;
+        top: 33%;
+        width: 116px;
+        height: 116px;
+        margin: -58px 0 0 -58px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 52px;
+        font-weight: 900;
+        color: #fff;
+      }
+      #lnick {
+        position: absolute;
+        top: 44%;
+        left: 0;
+        right: 0;
+        font-size: 26px;
+        font-weight: 800;
+      }
+      #lstep {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        font-size: 19px;
+        opacity: 0.7;
+      }
+      .bar {
+        position: absolute;
+        left: 60px;
+        right: 60px;
+        top: 56%;
+        height: 12px;
+        border-radius: 6px;
+        background: #ffffff18;
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        width: 0;
+        border-radius: 6px;
+        background: linear-gradient(90deg, #25f4ee, #fe2c55);
+      }
+      #lpct {
+        position: absolute;
+        top: 59%;
+        left: 0;
+        right: 0;
+        font-size: 16px;
+        opacity: 0.5;
+        font-weight: 700;
+      }
+      /* account */
+      #acct {
+        background: #f4f4f6;
+        color: #161823;
+        z-index: 7;
+      }
+      .top {
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        background: #fff;
+        border-bottom: 1px solid #e8e8ec;
+        font-size: 21px;
+        font-weight: 700;
+      }
+      .back {
+        position: absolute;
+        left: 6px;
+        top: 4px;
+        width: 56px;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+      .back svg {
+        width: 30px;
+        height: 30px;
+      }
+      .prof {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 20px 22px;
+        background: #fff;
+      }
+      .av {
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 900;
+        font-size: 30px;
+        flex: none;
+      }
+      .prof b {
+        display: block;
+        font-size: 22px;
+      }
+      .prof span {
+        font-size: 15px;
+        color: #8a8b91;
+      }
+      .card {
+        margin: 14px 16px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #1c1c28, #22265a);
+        color: #fff;
+        padding: 22px 22px 24px;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+      }
+      .card:after {
+        content: "";
+        position: absolute;
+        right: -60px;
+        top: -60px;
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #2fb8ff55, transparent 70%);
+      }
+      .card small {
+        font-size: 15px;
+        opacity: 0.7;
+        font-weight: 600;
+      }
+      .amt {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 8px;
+        font-size: 48px;
+        font-weight: 900;
+      }
+      .amt img {
+        width: 52px;
+        height: 52px;
+      }
+      .plus {
+        display: inline-block;
+        margin-top: 10px;
+        background: #12c46b;
+        color: #fff;
+        font-weight: 800;
+        font-size: 15px;
+        padding: 6px 12px;
+        border-radius: 12px;
+        opacity: 0;
+        transform: translateY(8px);
+        transition: 0.4s;
+      }
+      .plus.on {
+        opacity: 1;
+        transform: none;
+      }
+      .sec {
+        margin: 18px 22px 8px;
+        font-size: 15px;
+        font-weight: 700;
+        color: #8a8b91;
+      }
+      .list {
+        background: #fff;
+        margin: 0 16px;
+        border-radius: 18px;
+        overflow: hidden;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 15px 16px;
+        border-bottom: 1px solid #f0f0f3;
+      }
+      .row:last-child {
+        border: none;
+      }
+      .row .ic {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: #eef1ff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+      }
+      .row .ic img {
+        width: 34px;
+        height: 34px;
+      }
+      .row .t {
+        flex: 1;
+      }
+      .row .t b {
+        display: block;
+        font-size: 17px;
+        font-weight: 700;
+      }
+      .row .t span {
+        font-size: 14px;
+        color: #8a8b91;
+      }
+      .row .v {
+        font-weight: 800;
+        font-size: 18px;
+        color: #12a85c;
+      }
+      .okbox {
+        position: absolute;
+        left: 16px;
+        right: 16px;
+        bottom: 30px;
+        background: #fff;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px;
+        box-shadow: 0 8px 30px #0002;
+        transform: translateY(160px);
+        transition: transform 0.5s cubic-bezier(0.2, 1.3, 0.4, 1);
+      }
+      .okbox.on {
+        transform: none;
+      }
+      .okbox .ck {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #12c46b;
+        color: #fff;
+        font-weight: 900;
+        font-size: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+      }
+      .okbox b {
+        font-size: 16px;
+      }
+
+      #ghud {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 100px;
+        height: 50px;
+        color: #fff;
+        pointer-events: none;
+      }
+      #glv {
+        position: absolute;
+        left: 16px;
+        top: 14px;
+        font-weight: 900;
+        font-size: 20px;
+        letter-spacing: 1px;
+      }
+      #glv small {
+        font-size: 13px;
+        opacity: 0.6;
+        margin-left: 6px;
+      }
+      #gleft {
+        position: absolute;
+        right: 16px;
+        top: 14px;
+        font-weight: 800;
+        font-size: 17px;
+        opacity: 0.85;
+      }
+      #next {
+        position: absolute;
+        right: 12px;
+        width: 66px;
+        height: 66px;
+        border-radius: 50%;
+        border: 3px solid #fff;
+        background: linear-gradient(135deg, #ff4d6d, #a1124e);
+        box-shadow:
+          0 0 0 3px #2fb8ff,
+          0 6px 0 #0008;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        animation: nx 1.2s ease-in-out infinite;
+        z-index: 4;
+      }
+      #next svg {
+        width: 34px;
+        height: 34px;
+      }
+      @keyframes nx {
+        50% {
+          transform: translateX(5px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      window.IMGS = {
+  pegasus: [
+    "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",
+    "M3PO2h1oAAAAAA==",
+  ].join(""),
+  lion: [
+    "UklGRkwWAABXRUJQVlA4WAoAAAAQAAAAdwAAdwAAQUxQSIQKAAAB/yckSPD/eGtEpO4TChpJar7Q",
+    "WfwL/gcsRPR/AuRVVR5RVXtQ/9hB940w5No8dC4kxd8M+ZCr+5N5xOwcESDpdnov4HkJHeDSOgw+",
+    "GQratpFi/rC3eyBExAR0hi5VN2YenKw99CL7lnZ7u6cqmWVPn+Gke8u1tSmSJL3vNzMPbGbeDTMp",
+    "MatRYFQZDWbbu0HdmKkqM9zs/xbhkVDuAkTEBFi7bdvYJHlPe9/7vAxbiciybVdFDbRt23Z/sm3b",
+    "7i7bts2IGomw3/d53+feXcZ5IiImgI0nI9Z8RwB0CcEnowvoePXR09+coDYM8AQBeHo+gYvoe/O7",
+    "tgfOfKHCdhX3LgMJRl/YiSd2iHzLp3eEMmjs0mSrpL7Lzv3gDgf+9R/pbd/5z98OwOPHvnAYIkHx",
+    "3s/9WdsUwbE3SltPfuCaB+Yzqf7Lf4eT+z41EOgAQGy8gLI9KsD3P/S3OUnp2b/+3VLIJAFA8Hji",
+    "RvFPxPbA7iff/8X5tzUVFhuauUuSQgDkiCeN7s73ic3p2bTrAaP3f1HAF5XCkzrt8FPKtqii57x6",
+    "cttcPwlIlvUUiMmv2FapbYc779vQGYWRjHhil/5yY2C6Hw2iuNKaeMbABz8j0IbEW8ccuiQIRSn0",
+    "DMD8OypbcvrZl5NbgkAUeO7Fs8RmSvWbPy/uXnIBHs8srKiW7YDPfv+X6WXBEc9+ICZtRnGHV++x",
+    "chdAPPvinMCvHb0HbSpvfzcEk6+1IQHXCLo9X3TQUSBsngewlm7/rvcUU5kQx56WsWonuBbQj31w",
+    "/85i2pQFOO1y0HcO/jTcGkD0f+a5OyLELErPXvDh7Tfff+PX4dcAF3f7ypEtifMwKkm6sAtcH/o/",
+    "+NKhDgCgDUIWUj0PfnVi3+6dbSAoGHWA00ZobcIfv65CmJVIIBL5D0bGDkCUGQBBLNauAtcGfXFr",
+    "i0csyIC4dN3I9h6Y+NT1DOu7/tQ3j1ZV8FEGsPyiS15yQPW+v21F/sXg7n2VMoqEAQT3/p/g8S6u",
+    "BfNTbKYVgTAY3e1f+f8yvIQ1QCvnnrPvqASrKyf/96rNEbmnR2GXuRInSSuevjNzyVeP7mTOCHR+",
+    "6NWrdRgWZIs3/OBQMFdk52cvWxIsG0VMb/3V0UnO8KooQaANgyVIZ5fv/f724IqIY8+tZZGEUQEG",
+    "N8fP/9Yb+nL2qcmaJDOAcphYv+ideyHXTF527ebFzAG0YSQkQpZuPnUs4ZoKI5++td4ERJpAAuzV",
+    "hc3Tc/8bgVakfX7x+rZYF6zKZvy/Njh/1dXwWC9x3Mmfra4kIU2jDSGPfPHP0ZVqOAc5Dh37n5ev",
+    "NEvVtJbJhgXEjpn+enn4TuZHaNlhdLQT01MNwqQFZgzC8g4Dc4uz+QF84RcqF1/pHYwahFNlNc1K",
+    "bxj6aXM1wqbXt1ypHV8Js8JShJPiBH1b96zWAnzV7dpx0iEyg7AVI9LfHRplrHnn/ceHPzdoyNYw",
+    "AIUbzikhz0nz5v5DkcGsjXIMrz6w//YRzFOAW94LtIMEqBz50Ow65Jsrm4c3wNkxJLh97JSjizmL",
+    "W3EEZAjZeP4rfrXtG61gnuDiKyHaMQiPP/z8b+7ABLl22e79IEyB+/3wPy/NlC8fno/oTcmMF3df",
+    "fEGFzBUzv5/kDDEA+v9fMEjkm2F0AIThWu3+9YOamPzyHbQy7QI5O2ZiYae57tU7rv9eY+UR+yN6",
+    "S9t+evyebIzeQqxNyWEgLE3GGzfUrhwqiJVL3UPGHgjpxdsqcKwOrRG2a5jeXAfiBnhbwQSSELAG",
+    "hnbNQDuOywQgrIWe+0GW8PCnBFvIJPQYuyekLfDAi+5qlGHX4XIK66dD6fuD9QyGiZuJ9RE48VzB",
+    "tDB5A1qdx8gPlxVBU7p4nNUTo1dJmWBaPFmxtsDGa5VF2Yr+plOxNlccvwoibIv49pxj9f9pUDD3",
+    "/786rcthr99v9TBPfSdD3vh9geYir7wGwro9vpalMC9cWnM5I9rOVjAn4k4QOXMfl2CfcTp38J8I",
+    "uQg1CBCgteibJyAPKrSD8DFHcpf9hXENaIfoHeSQU9avgF09BT4OdI7RyVgAESrgnHFGI4J7CgAS",
+    "QCz46GBZlAJxdNr64FWEVeLvveQDUlAVuughONmpBY6gxpUBVrV82SXvxQ9wvlrqbBZDCRnMaqqT",
+    "gvf7vnLdkotGQnL6+D4V4gaRtfUMdpRdWZAiDQjUjsfT3W5/OrzWvAdmiY0avDN1A2gd3nH/6ujq",
+    "0LzLkoYEgs+OI3XIjtVGuf3htnQWhtmYO9x1boqF5q5ds19563Pt7veXTCOeVRFz1RtM2wrF+wcO",
+    "bFCGFtL9S74Ftq8vDOHzr751sqZL7zbWM8h7stazW662lutDhxJ2Kd/dWay3GLZvZ3Xjx8f966fG",
+    "5TIPI56+mFoP8+tC0lLZ3LoHTEd2FgpxCyz2JY3O/X5fasl57n0AeirFNE+1vvXGn1FaP4neuky5",
+    "BCAPIUEAUYpgZMeAnoZJVef5s79nsVhrlLtgXE/jiXVdattFkW3ATyGO02svDqeXaKVlKQRaewZJ",
+    "CClU94fjYb+vSsTjpenk6XCZ3/vTfWsgBK+cESAsFFFKq9O0n5olP446nVp7/2x62qbf86r7yg9A",
+    "AgkpFLXUKKXGGMN+hFTPNRPcR9qpeX7lnlICScSiJBh9PEK082EMk9iZJH2sQI+6FiIIRbDYs/uW",
+    "wO187hcbkziB4RWA9BgBAgsRYJRjTrwEaodj3puRwxbGHmykMBjJskfaeeljQUCbdqWPGLad2EB6",
+    "bUZgCQGyhTOHTZ/nBaDWfRkmwzaJwTYbKTBgpZ390me73/UFRUwFEYM0pM0magnEstO9388jfXcP",
+    "yIpaopgs3U6TNtb6bgsQQgoXY9TiAiBUa5OTNJkkaTZWCJCKQRnR+hUKlVLCmWQ6MdZabPANg5aE",
+    "QEggMNRYQBG1YOgmjY2vtAZsnjhAJqQhW+UGEaWQthPSLK3eukYSCGQEIScsGEwpFZIBRqzZD7mW",
+    "BUZGCBMI2wYsJ1YtYVIkZtloBcL2LQOIm7J1bTKDa6ed0Ypo2ICvLFlGsj+AsHmgEcuykQhL9rCv",
+    "RLQQVfBJFctyQhhAr8JwuNwihuMWA6Qri0XJHr6lCIHwHZAWkHJYCL0Cnl3JqisjVBKcQiLUsZFR",
+    "ypYtpzIzrsCEkMVCl8hNRfQxFIVn9x0TWOVKgIlkdAtQDZyAM9M9LZuUoi6IbDabYqUt6AaoFpnH",
+    "Gz3gXhHjZa0QuAHOkZkyWZqvsweCnqP30fvAEVHabtcWwPXVtKnFDb08XJCJFrQkEwu9d+Ww22Ef",
+    "4z7T6WGpRHEqjcnMMXof/dIv88jMIpVS98fjrugGzaX5xVib7nmv5Ozda+1yufzn7313PL923rcq",
+    "xLUBI6DfUZrHIHqiqstLSiu12AySYc99vsz97nLXu1WillpLa22/n2qIB2aLU5MLq0v9sJ948c8X",
+    "RZzfOUU7nU/HfQstydi9Zw4fNGwSj/tLiFCFYuHEfYw+9/mSl95TpbVaplprbbW2EkI8UEC6NDOz",
+    "eKd2bFON2YF6zmMoakg22JaxNTJbDYGx53nMVrQQ2JSpafQcMVVRVNuuVZWIUERIAjAAVlA4IKIL",
+    "AADwLwCdASp4AHgAPnk0lkckoyIhK5ZMGJAPCWYA0QYKWh57frf6H6NFwfz/BEGGsMer7bw+anzY",
+    "vSL/kfSA6o/0JfLo9lT9z/SuzRH+k9s3e/5rfnOgflLoUo+mVw9rcI98/Ah1uVnuZr/jvVd/2fJt",
+    "9aewN+tfW39DX9hW5Ib9UBuVyf+ThojjHJPLV/4/4ArOgN+wJcoMzZfUISpuiMjWofhT/ninyrBh",
+    "Aj4p3yoIEol004ICmDmdouvl+5feA6GrxkmjvuZzufbl096t5PqZ3gveCZ/E8JzGE866bKsSHYpT",
+    "0YARIoCMCjJmyfmiD83OMEua2O5IIAlBN2nbgC11nuZ/pIEjF7eTPzI8rbagKVqWOkdmP/q3sxom",
+    "r7JrhJS/HtWArIQ59J4yjKSAFpnkb6BIxtNGvmudXStJDHbTWElbN1T8Bbx+6WW12K6uP9MOSu2i",
+    "Ippz9en8qntFYvv2PhID2G7loUv19Qx4bPyvtxyTnhhX2b47XQWhz9M+DAdjU4rCaBCKwAD+/gbQ",
+    "HIl/6of2aKeCwP0MzqHULX+UlOFxswnD9o/mXec2/ysdWD8c/uWPfyQ/j55QCIRxhk3FaLp7GzEN",
+    "hUFwtDo7/M69LHr5praRnaubOI7o627QLSknmV6JCH905xfZap4bCEsVepg/ZQI65G6GePyjkC2F",
+    "dlUKHivuJJB+8O0Y/fSJP+VnR/o/LsODXcO5mB9OXAJr9BQ5at6OoFKlVbiLO0p41NkyTHEem0QC",
+    "E8g5Ll+LHipUVlZ+2J4Zy+7DVFjwbL4iQlzGw0Lckqzv84IlpZTLYJuCRkv3F2k9M5Tzwp4s7I3n",
+    "ukJgrfCkqC/V9rUaZOvGWw4DyCOknOvvBh2ymHf4HYt/f0nyXERwZV1zzsKQ91zGMKBuQtpzbELM",
+    "NvMsj7J7qJS/PJERX/LXbfGY63P61di7UHBjh8f5+QTL1j9QoGpKhYuNfJmaFcD+6b3lo/eP46vi",
+    "C2YETTRypur7OK5NKxfN++hhfx6kRXFVkB+KYTcnQ0t7o9nbySsn0C7zHBDdk2n4yGIq+0epBYkp",
+    "dDCoP8rF4fTEZa29Rt6jga+YhmfqF/SE0u67RcxMRdphAqmhtoCnrT7ym5RKk1n3W3krdB7TAp2R",
+    "yrg14JZO8W4Bvo54nrWGHv609VBj+dJTK5ZMKcXsP3/NrDrQLQOihfZ8wAjSfxH0XYsAsUDHwI4q",
+    "5+NVvsBaVq31+A8YhwSlKhvmXqQAdivctzAYI58p+0rRcl/YD1vBm3ExY7GLYwpiF3UuDP0v2SGu",
+    "pKHeNJHObqfDIPb7o/+QKorNKsQLBrAMl6yfb3+KZ2QTzrdeRbdPtVxnSKUE8FbF8vLvOZnR7cVH",
+    "nMd/hVhv9N/Z6KExhtUFdenyK2s9fpXrlocqohCblVqTg+9AGd5UHlwGOL/KOFEulmM6tnYdSV/B",
+    "xwHJiE4mh5tZZRhSkD+ZVuJZt1zuqVhiptO0E4t2T9C/avvjqoKjyrMuY6Z80GY/QT9rG3XITkr/",
+    "PZ+A0+p5C1ngTHpl/9v2WPTKMgeG5Tx94hWkol4KliRhQX9psnINe45X3wTx6sAw0iC4YToRT2fq",
+    "WC/K6Zi4NfHMumbL3x/4/eo4U+T3qaDcP+4QYwwZ2qZvPDMTGtZHvehRTJc93HJWL/W4GoYPzwPx",
+    "nDWUbMxTaOQE4/zPUV6mJM8O4mCdN0iXjU7lishmyd+rH+Imj6kWG5fw/GVYaIaPUj7rZr3dM7is",
+    "LuELy1TkaDaig/SFD316CN/eeqbuERo7g1U38XnvEX8GOcMgkRHeijFPDMVqOslO+7hYBj7aZap0",
+    "eqxwOL/hqQVOIhWzE7p7TMOmwBUTWqpJzvReN85G6DhZPZjR9bs6PkrxN0eU7bHso8WNrOEkIMas",
+    "9ltE9KEiBZe2GB7vnH1rdjWlzpC+MyRFaQvvJkoDy37DzK/S94mFSRR52gGFNvpl0Lt1HEsvEmMb",
+    "Lx6nEBysLRMDuhlwHXlyKwfjmAroJJHqaTGZfnydJT/bm+L/QhxU5TeLlqcsc+36a6qQre4H29BO",
+    "PB+P788yl1Xt6NMA/sO1tuI3QduE/IWh7R6KO6XK84QkpTBioTux1wLR4yCfRwlKBkEkmi8xpxWG",
+    "EdogdRY5V0cLziDtol/N53j2OtVPnJB+MwCbhJ2m5JrDisL1DdobXe1HKxuJ6B13N3OSHX8llYGI",
+    "spOjuudfp6G6x5fiVGr8RHfT/jl8faKpOIIYD9H2Ob25O+7zngtYhVhOcJkvI1Nhq3pBM5jeRzDm",
+    "+SJ0SNYAhvbn3kdTgQqqh2Eq3aiHrH/3FHGmhkeypn70wm/8ZXPz5rnj8mY81DmsGF7ByQp6Cwo1",
+    "Ik0Gdr8plf9wCc2mWYPXuXQ88wEGdhjdXe/zvr8FxPcCfbEgBybgyHwjSQkwvRhXDkPwnD7C3fqh",
+    "nElldPwv7zwsxpTHpWIhQFFWT13UmbzmLHb1MwNQWGP6cDr6v7SoZBvIyv/ZjPBira+lIfXEer6p",
+    "veJIrHDHcRU+Dqcq099PDN5a61dJqTpoXtxtkD73D2tjttde8L7IYDS/lI/qQwo1J8iaqS2ZwmLB",
+    "3io8+Yg2iIECfdCUexWhUR928AUAXw1VTbSHHv/uFHjxj5heTLpdHkXVwrugTFKvvLEC7jiqVnWI",
+    "JZyR6wtf22utwZ7npRx1vwOWlHv1np6optjTiXSq8IooFZMUC4te38E7B6ZFhb5SHlasqWALaQ0g",
+    "OKcTRXzIBqJ1PzMBJl8+WGb3sTATBZmGkjcRnCBPE2ni+f0qZEdBf64o2/8BsyTqApFf1hvglUFU",
+    "Yk3AWkeXQBbcYOBct3XnNSRz5TV/aug9GgJeFTSKkvjDvKD/NjMPjxwhEwZhzEIAaU6hs3V6eTFx",
+    "Kli4ET5tk5nPVo3bsD8gzMxa6L5BKRauzy+JuAPRE7hIwFj0tBsNIwfj9VHP7X6Zv9oO5abRtVre",
+    "Hurn97ofN8eH9XcwNrZwlAAMjSd6kunSnrDQOyBzWV3oNBSYqWXOzWlgkojZ3vqNby2M9LCCjBhj",
+    "kOfxPe5oj0UryTFMtDn5vsUawVSOWNCLim4ql225pINfHUN98l2MEK4NSO4LgWSpjZCEqc4VYGg4",
+    "aaYmALAlLJt+odSaZiKBPTPyvLq2nwcGxdGgWfZBAvFZrSfoN5AYmtYtPl1TOLFeZ8eJJfOrTqMl",
+    "HM16dUreW9gAGbuAVmdIZPEOuFxp2uP+Ofv5e5IhcPahkiiCYoDL8hnwP3ocx/Qwn4mByPBFKUDu",
+    "vNJw5/lhZBX9ksqZ1DwzBtAvl3e6vMoT+YXRuUlaNstsKAtAOb4wbBhfoAI+bcFgaD0XmOsDWQEA",
+    "hCn/QeuTbsZrnRdHG1QAaHmvdtk45bJUO8LpEh+z393J+9vvkHXVgM8PIPjZ3KB9OrxLsZE97/eA",
+    "O/oNTS8pNuOsGW3Opj0lu2g/Xx0fZfmYqNtaE115QueEjNOqZkzxS3lL2V9xZnFQ4oTgkRlQgc6a",
+    "Z43PChE8MDL6bIh0w+Ls0p8lkHV3jdONOzPmESm3jPDknfNesTVhdYaZjvi4O5O32JBDzDFI+zxP",
+    "TwHtFiGlKGb+67JBU1TI2yEbXljHMHW4K8SEKW5lH76oyHgRVgDmFaC68hCxpH9JltCRpexZvXly",
+    "5s/YPyerEyjeoM8DF6k+6ntouva5GYY88ZKJlNLUMyWM/8yaG5CSTKR2v5/32hYJagH8S4vtzp1E",
+    "BB+B/A6yz1vj5apk9tJ6k8DjH+V+8hFAectrFt50WPzQMLuRLQsAF4P8rolw1xLEUfMPMaZZy2oA",
+    "Mhb3ZTXPYSYCW/ngRa2Oqb/9JDfuf4IaKHHmRRrMWGxKgyESsFMPjGDRvTm6M2UoISdWHlKk3afE",
+    "cduvhRaozlIYiCBIZBDCSoCtAUyZEiEAbbxpm5u0tdN/qfDhCKgPz23k8a8U1lwPGPEPh2iOST8E",
+    "7rEsMnKU5sppV+NFEgAAAA==",
+  ].join(""),
+  rose: [
+    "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",
+  ].join(""),
+  phoenix: [
+    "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",
+    "AAAAAA==",
+  ].join(""),
+  coin: [
+    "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",
+    "vtJIDLgEdQAAAA==",
+  ].join(""),
+};
+    </script>
+    <div id="stage">
+      <canvas id="cv"></canvas>
+      <div id="game" class="scr on">
+        <div id="ghud">
+          <div id="glv">LEVEL <span id="lvn">1</span><small>of 5</small></div>
+          <div id="gleft"></div>
+        </div>
+        <div id="next">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#fff"
+            stroke-width="3.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M9 5l7 7-7 7" />
+          </svg>
+        </div>
+      </div>
+      <div id="bal">
+        <small>BALANCE</small><img data-img="coin" src="" alt="" /><span id="balv">0</span>
+      </div>
+      <div id="win" class="scr">
+        <div class="panel">
+          <div class="xbtn" id="wclose">✕</div>
+          <h2>CLAIM YOUR COINS</h2>
+          <div class="reward"><img data-img="coin" src="" alt="" /><span id="wamt">0</span></div>
+          <label>Enter your username</label>
+          <div class="inp">
+            <b>@</b
+            ><input
+              id="nick"
+              type="text"
+              placeholder="username"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              maxlength="24"
+            /><button id="paste">Paste</button>
+          </div>
+          <button id="claim" disabled>CLAIM COINS</button>
+        </div>
+      </div>
+
+      <div id="load" class="scr">
+        <div class="ring"></div>
+        <div class="lav" id="lav">A</div>
+        <div id="lnick">@user</div>
+        <div id="lstep">Searching account...</div>
+        <div class="bar"><i id="lbar"></i></div>
+        <div id="lpct">0%</div>
+      </div>
+
+      <div id="acct" class="scr">
+        <div class="top">
+          <div class="back" id="back">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#161823"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+          </div>
+          Balance
+        </div>
+        <div class="prof">
+          <div class="av" id="aav">A</div>
+          <div><b id="anick">@user</b><span>Gift Breaker player</span></div>
+        </div>
+        <div class="card" id="acard">
+          <small>Coins balance</small>
+          <div class="amt"><img data-img="coin" src="" alt="" /><span id="aamt">0</span></div>
+          <div class="plus" id="aplus">+0 added</div>
+        </div>
+        <div class="sec">Recent activity</div>
+        <div class="list" id="alist"></div>
+        <div class="okbox" id="okbox">
+          <div class="ck">✓</div>
+          <div>
+            <b id="oktxt">coins added</b>
+            <div style="font-size: 14px; color: #8a8b91">Tap balance to play again</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var IMG = {};
+        for (var k in window.IMGS) IMG[k] = "data:image/webp;base64," + window.IMGS[k];
+        document.querySelectorAll("[data-img]").forEach(function (e) {
+          e.src = IMG[e.getAttribute("data-img")];
+        });
+        var im = {};
+        for (k in IMG) {
+          im[k] = new Image();
+          im[k].src = IMG[k];
+        }
+
+        var $ = function (id) {
+          return document.getElementById(id);
+        };
+        var stage = $("stage"),
+          cv = $("cv"),
+          ctx = cv.getContext("2d");
+        var W = 540,
+          H = 960,
+          SC = 1,
+          K = 1;
+        function show(id) {
+          ["game", "win", "load", "acct"].forEach(function (s) {
+            $(s).classList.toggle("on", s === id);
+          });
+        }
+
+        /* ---------- layout ---------- */
+        var WALL = 10,
+          TOP = 150,
+          COLS = 14,
+          GAP = 2,
+          MX = WALL + 3;
+        var CW = (540 - MX * 2 - GAP * (COLS - 1)) / COLS,
+          CH = 35,
+          GY = TOP + WALL + 4;
+        var pad = { x: 270, y: 780, w: 160, h: 16 };
+        var ROWS = 14,
+          FIELD_BOTTOM = GY + ROWS * (CH + GAP);
+
+        function fit() {
+          var a = document.activeElement;
+          if (a && a.tagName === "INPUT") return;
+          var vv = window.visualViewport,
+            w = vv ? vv.width : innerWidth,
+            h = vv ? vv.height : innerHeight,
+            nh;
+          if (h / w >= 960 / 540) {
+            nh = Math.min(Math.round((540 * h) / w), 1240);
+            SC = Math.min(w / 540, h / nh);
+          } else {
+            nh = 960;
+            SC = h / 960;
+          }
+          H = nh;
+          stage.style.height = H + "px";
+          stage.style.transform =
+            "translate(" + (w - 540 * SC) / 2 + "px," + (h - H * SC) / 2 + "px) scale(" + SC + ")";
+          K = Math.min(SC * (window.devicePixelRatio || 1), 2);
+          cv.width = Math.round(540 * K);
+          cv.height = Math.round(H * K);
+          pad.y = Math.min(H - 150, FIELD_BOTTOM + 300);
+          $("next").style.top = FIELD_BOTTOM + 40 + "px";
+        }
+        window.addEventListener("resize", fit);
+        if (window.visualViewport) window.visualViewport.addEventListener("resize", fit);
+        fit();
+
+        var fsDone = false;
+        document.addEventListener(
+          "pointerdown",
+          function () {
+            if (fsDone) return;
+            fsDone = true;
+            if (/Android/i.test(navigator.userAgent)) {
+              var d = document.documentElement;
+              try {
+                (d.requestFullscreen || d.webkitRequestFullscreen).call(d).catch(function () {});
+              } catch (e) {}
+            }
+          },
+          true,
+        );
+
+        /* ---------- levels ---------- */
+        var VAL = { phoenix: 300, pegasus: 200, lion: 100, rose: 50 };
+        var GNAME = { phoenix: "Phoenix", pegasus: "Pegasus", lion: "Lion", rose: "Rose" };
+        var ROWGIFT = ["phoenix", "pegasus", "lion", "rose", "lion", "pegasus", "rose"];
+        var CMIN = Math.min(CW, CH);
+        var COLORS = ["#d64bff", "#9b4dff", "#4d6bff", "#2fb8ff", "#7be03c", "#ffc53a", "#ff4d6d"];
+        // one zigzag tunnel per level, from the entrance in the bottom row up to its end (as in the example)
+        var LEVELS = [
+          {
+            pts: [
+              [7, 13],
+              [7, 6],
+              [5, 6],
+              [5, 3],
+            ],
+          },
+          {
+            pts: [
+              [6, 13],
+              [6, 6],
+              [8, 6],
+              [8, 3],
+            ],
+          },
+          {
+            pts: [
+              [7, 13],
+              [7, 9],
+              [4, 9],
+              [4, 5],
+              [6, 5],
+              [6, 2],
+            ],
+          },
+          {
+            pts: [
+              [6, 13],
+              [6, 8],
+              [9, 8],
+              [9, 3],
+            ],
+          },
+          {
+            pts: [
+              [7, 13],
+              [7, 7],
+              [10, 7],
+              [10, 2],
+            ],
+          },
+        ];
+        function pathCells(pts) {
+          var out = [[pts[0][0], pts[0][1]]];
+          for (var i = 1; i < pts.length; i++) {
+            var c = pts[i - 1][0],
+              r = pts[i - 1][1],
+              tc = pts[i][0],
+              tr = pts[i][1];
+            while (c !== tc || r !== tr) {
+              c += Math.sign(tc - c);
+              r += Math.sign(tr - r);
+              out.push([c, r]);
+            }
+          }
+          return out;
+        }
+        var walls = [],
+          wcells = [],
+          tunIdx = {},
+          tunPath = [],
+          lastHit = 0,
+          waiting = true;
+        var wallsGone = false,
+          startAssist = true,
+          dying = [],
+          combo = 0,
+          comboT = 0,
+          comboPop = 0,
+          padGlow = 0;
+        var BCOL = ["#ffffff", "#25f4ee", "#ff5c8a", "#ffd76a"];
+        var walls = [];
+
+        var grid,
+          bricks = [],
+          balls = [],
+          parts = [],
+          flies = [],
+          texts = [],
+          flashes = [];
+        var LV = 0,
+          playing = false,
+          respawn = 0,
+          T = 0;
+        var balance = 0,
+          credited = 0,
+          shownBal = 0,
+          earned = [];
+
+        function mk(w, h) {
+          var c = document.createElement("canvas");
+          c.width = w;
+          c.height = h;
+          return c;
+        }
+        function rrect(g, x, y, w, h, r) {
+          g.beginPath();
+          g.moveTo(x + r, y);
+          g.arcTo(x + w, y, x + w, y + h, r);
+          g.arcTo(x + w, y + h, x, y + h, r);
+          g.arcTo(x, y + h, x, y, r);
+          g.arcTo(x, y, x + w, y, r);
+          g.closePath();
+        }
+        var spriteCache = {};
+        function brickSprite(color, gift) {
+          var key = color + gift;
+          if (spriteCache[key]) return spriteCache[key];
+          var s = 2,
+            c = mk(Math.ceil(CW * s), CH * s),
+            g = c.getContext("2d");
+          g.scale(s, s);
+          rrect(g, 0, 0, CW, CH, 6);
+          g.fillStyle = color;
+          g.fill();
+          var hl = g.createLinearGradient(0, 0, 0, CH);
+          hl.addColorStop(0, "rgba(255,255,255,.45)");
+          hl.addColorStop(0.45, "rgba(255,255,255,0)");
+          hl.addColorStop(1, "rgba(0,0,0,.3)");
+          rrect(g, 0, 0, CW, CH, 6);
+          g.fillStyle = hl;
+          g.fill();
+          g.lineWidth = 2;
+          g.strokeStyle = "rgba(255,255,255,.55)";
+          rrect(g, 1, 1, CW - 2, CH - 2, 5);
+          g.stroke();
+          g.fillStyle = "rgba(255,255,255,.3)";
+          g.beginPath();
+          g.arc(CW / 2, CH / 2, CMIN * 0.4, 0, 7);
+          g.fill();
+          if (im[gift].complete) {
+            var is = CMIN * 1.02;
+            g.drawImage(im[gift], CW / 2 - is / 2, CH / 2 - is / 2, is, is);
+            spriteCache[key] = c;
+          }
+          return c;
+        }
+
+        function startLevel(n) {
+          LV = n;
+          var LD = LEVELS[n],
+            path = pathCells(LD.pts);
+          ROWS = 14;
+          tunIdx = {};
+          grid = new Int16Array(COLS * ROWS).fill(-1);
+          bricks = [];
+          walls = [];
+          wcells = [];
+          var tun = {};
+          path.forEach(function (p, i) {
+            tun[p[0] + "," + p[1]] = 1;
+            tunIdx[p[1] * COLS + p[0]] = i;
+          });
+          tunPath = path;
+          for (var r = 0; r < ROWS; r++)
+            for (var c = 0; c < COLS; c++) {
+              if (tun[c + "," + r]) continue;
+              grid[r * COLS + c] = bricks.length;
+              bricks.push({
+                c: c,
+                r: r,
+                x: MX + c * (CW + GAP),
+                y: GY + r * (CH + GAP),
+                color: COLORS[r % COLORS.length],
+                gift: ROWGIFT[r % ROWGIFT.length],
+                alive: true,
+                sc: 0,
+                d: (r * COLS + c) * 0.004,
+              });
+            }
+          FIELD_BOTTOM = GY + ROWS * (CH + GAP) - GAP / 2;
+          // thin grey walls lining the tunnel (end of the tunnel stays open)
+          var TH = 5,
+            segs = [],
+            last = path[path.length - 1],
+            prev = path[path.length - 2];
+          var endOpen = [last[0] - prev[0], last[1] - prev[1]];
+          path.forEach(function (p, i) {
+            var x0 = MX + p[0] * (CW + GAP) - GAP / 2,
+              y0 = GY + p[1] * (CH + GAP) - GAP / 2,
+              cw = CW + GAP,
+              ch = CH + GAP;
+            [
+              [-1, 0],
+              [1, 0],
+              [0, -1],
+              [0, 1],
+            ].forEach(function (d) {
+              if (tun[p[0] + d[0] + "," + (p[1] + d[1])]) return;
+              if (i === path.length - 1 && d[0] === endOpen[0] && d[1] === endOpen[1]) return;
+              if (i === 0 && d[1] === 1) return;
+              if (d[0] === -1) segs.push({ x: x0 - TH / 2, y: y0 - TH / 2, w: TH, h: ch + TH });
+              if (d[0] === 1) segs.push({ x: x0 + cw - TH / 2, y: y0 - TH / 2, w: TH, h: ch + TH });
+              if (d[1] === -1) segs.push({ x: x0 - TH / 2, y: y0 - TH / 2, w: cw + TH, h: TH });
+              if (d[1] === 1) segs.push({ x: x0 - TH / 2, y: y0 + ch - TH / 2, w: cw + TH, h: TH });
+            });
+          });
+          segs.forEach(function (w) {
+            w.lining = true;
+          });
+          walls = segs;
+          wallsGone = false;
+          // grey line under the field with the tunnel entrance
+          var e0 = MX + path[0][0] * (CW + GAP) - GAP / 2;
+          LD.gap = e0 + (CW + GAP) / 2;
+          walls.push(
+            { x: WALL, y: FIELD_BOTTOM - TH / 2, w: e0 - WALL, h: TH, base: true },
+            {
+              x: e0 + CW + GAP,
+              y: FIELD_BOTTOM - TH / 2,
+              w: 540 - WALL - (e0 + CW + GAP),
+              h: TH,
+              base: true,
+            },
+          );
+          balls = [];
+          parts = [];
+          texts = [];
+          flashes = [];
+          T = 0;
+          lastHit = 0;
+          $("lvn").textContent = n + 1;
+          updLeft();
+          playing = true;
+          respawn = 0;
+          pad.x = 270;
+          waiting = true;
+          startAssist = true;
+          fit();
+        }
+        function giftsLeft() {
+          var n = 0;
+          for (var i = 0; i < bricks.length; i++) if (bricks[i].alive) n++;
+          return n;
+        }
+        function updLeft() {
+          $("gleft").textContent = giftsLeft() + " gifts left";
+        }
+
+        /* ---------- balls ---------- */
+        var HOVER = 70,
+          ASSIST = 0.28,
+          SPEED = 470,
+          R = 6,
+          MAXB = 160,
+          DUP = 0.85,
+          WDUP = 0.3;
+        function addBall(x, y, vx, vy) {
+          if (balls.length < MAXB)
+            balls.push({ x: x, y: y, vx: vx, vy: vy, col: balls.length % 4, tr: [] });
+        }
+        function launch(off) {
+          var la = -Math.PI / 2 + off * 0.5;
+          addBall(pad.x + off * 56, pad.y - HOVER, Math.cos(la) * SPEED, Math.sin(la) * SPEED);
+        }
+        function blocked(x0, y0, x1, y1) {
+          var d = Math.hypot(x1 - x0, y1 - y0),
+            n = Math.ceil(d / 8);
+          for (var s = 1; s < n; s++) {
+            var x = x0 + ((x1 - x0) * s) / n,
+              y = y0 + ((y1 - y0) * s) / n;
+            if (cellVal(x, y) === -2) return true;
+            for (var j = 0; j < walls.length; j++) {
+              var w = walls[j];
+              if (x > w.x - R && x < w.x + w.w + R && y > w.y - R && y < w.y + w.h + R) return true;
+            }
+          }
+          return false;
+        }
+        function cellIndex(x, y) {
+          var c = Math.floor((x - MX + GAP / 2) / (CW + GAP)),
+            r = Math.floor((y - GY + GAP / 2) / (CH + GAP));
+          if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return -1;
+          return r * COLS + c;
+        }
+        function cellCenter(c, r) {
+          return [MX + c * (CW + GAP) + CW / 2, GY + r * (CH + GAP) + CH / 2];
+        }
+        function guide(b) {
+          // inside the tunnel: fly towards the next tunnel cell (or out of the open end)
+          if (b.free) return false;
+          var ci = cellIndex(b.x, b.y),
+            i = tunIdx[ci];
+          if (i === undefined) return false;
+          startAssist = false;
+          var n = tunPath.length,
+            tgt;
+          if (i + 1 < n) {
+            var q = tunPath[Math.min(n - 1, i + 1)];
+            tgt = cellCenter(q[0], q[1]);
+          } else {
+            var a = tunPath[n - 1],
+              p = tunPath[n - 2],
+              dc = a[0] - p[0],
+              dr = a[1] - p[1];
+            tgt = cellCenter(a[0] + dc * 2, a[1] + dr * 2);
+          }
+          var dx = tgt[0] - b.x + (Math.random() - 0.5) * 8,
+            dy = tgt[1] - b.y + (Math.random() - 0.5) * 8,
+            d = Math.hypot(dx, dy) || 1;
+          b.vx = (dx / d) * SPEED;
+          b.vy = (dy / d) * SPEED;
+          b.ti = i;
+          return true;
+        }
+        function toGap(b) {
+          var dx = LEVELS[LV].gap - b.x,
+            dy = FIELD_BOTTOM - 40 - b.y;
+          if (dy > -20) dy = -20;
+          var d = Math.hypot(dx, dy) || 1;
+          b.vx = (dx / d) * SPEED;
+          b.vy = (dy / d) * SPEED;
+        }
+        function aim(b, fromPad) {
+          if (!b) return;
+          if (!fromPad && b.y > FIELD_BOTTOM + R) return;
+          if (guide(b)) return;
+          if (T - lastHit > 0.6) {
+            var rest = bricks.filter(function (k) {
+              return k.alive;
+            });
+            if (rest.length) {
+              var kk = rest[Math.floor(Math.random() * rest.length)],
+                ddx = kk.x + CW / 2 - b.x,
+                ddy = kk.y + CH / 2 - b.y,
+                dd = Math.hypot(ddx, ddy) || 1;
+              b.vx = (ddx / dd) * SPEED;
+              b.vy = (ddy / dd) * SPEED;
+              return;
+            }
+          }
+          var list = bricks.filter(function (k) {
+            return k.alive && exposed(k);
+          });
+          if (!list.length)
+            list = bricks.filter(function (k) {
+              return k.alive;
+            });
+          for (var i = list.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1)),
+              tmp = list[i];
+            list[i] = list[j];
+            list[j] = tmp;
+          }
+          var tx = null,
+            ty = null;
+          for (i = 0; i < list.length && i < 14; i++) {
+            var k = list[i],
+              cx = k.x + CW / 2,
+              cy = k.y + CH / 2;
+            if (!blocked(b.x, b.y, cx, cy)) {
+              tx = cx;
+              ty = cy;
+              break;
+            }
+          }
+          if (tx === null) {
+            var gy = FIELD_BOTTOM + 16,
+              gx = LEVELS[LV].gap;
+            if (b.y > gy) {
+              tx = gx;
+              ty = FIELD_BOTTOM - 20;
+            } else return;
+          }
+          var dx = tx - b.x,
+            dy = ty - b.y;
+          if (dy > -30) dy = -30;
+          var d = Math.hypot(dx, dy);
+          b.vx = (dx / d) * SPEED;
+          b.vy = (dy / d) * SPEED;
+        }
+        function exposed(k) {
+          var n = [
+            [k.c - 1, k.r],
+            [k.c + 1, k.r],
+            [k.c, k.r - 1],
+            [k.c, k.r + 1],
+          ];
+          for (var i = 0; i < 4; i++) {
+            var c = n[i][0],
+              r = n[i][1];
+            if (c < 0 || c >= COLS || r < 0) continue;
+            if (r >= ROWS) return true;
+            var v = grid[r * COLS + c];
+            if (v === -1 || (v >= 0 && !bricks[v].alive)) return true;
+          }
+          return false;
+        }
+        function cellVal(x, y) {
+          var c = Math.floor((x - MX + GAP / 2) / (CW + GAP)),
+            r = Math.floor((y - GY + GAP / 2) / (CH + GAP));
+          if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return -1;
+          return grid[r * COLS + c];
+        }
+        function brickAt(x, y) {
+          var c = Math.floor((x - MX + GAP / 2) / (CW + GAP)),
+            r = Math.floor((y - GY + GAP / 2) / (CH + GAP));
+          if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return -1;
+          var i = grid[r * COLS + c];
+          return i >= 0 && bricks[i].alive ? i : -1;
+        }
+        function hitBrick(i, b) {
+          var k = bricks[i];
+          k.alive = false;
+          lastHit = T;
+          if (dying.length < 80) dying.push({ k: k, life: 0.25 });
+          for (var nb = 0; nb < bricks.length; nb++) {
+            var o = bricks[nb];
+            if (!o.alive) continue;
+            if (Math.abs(o.c - k.c) <= 1 && Math.abs(o.r - k.r) <= 1) {
+              o.wob = 1;
+              o.wdx = Math.sign(o.c - k.c) * 3;
+              o.wdy = Math.sign(o.r - k.r) * 3;
+            }
+          }
+          combo++;
+          comboT = 0.9;
+          comboPop = 1;
+          var cx = k.x + CW / 2,
+            cy = k.y + CH / 2,
+            v = VAL[k.gift];
+          balance += v;
+          earned.push({ k: k.gift, val: v });
+          flashes.push({ x: k.x, y: k.y, life: 0.22 });
+          for (var j = 0; j < 3; j++) {
+            var a = Math.random() * Math.PI * 2,
+              s = 120 + Math.random() * 220;
+            if (parts.length < 200)
+              parts.push({
+                x: cx,
+                y: cy,
+                vx: Math.cos(a) * s,
+                vy: Math.sin(a) * s,
+                life: 0.6,
+                c: k.color,
+              });
+          }
+          var tg = balTarget();
+          if (flies.length > 45) {
+            credited += v;
+            bump();
+          } else
+            flies.push({
+              k: k.gift,
+              sx: cx,
+              sy: cy,
+              cx: cx + (Math.random() - 0.5) * 200,
+              cy: cy + 120,
+              ex: tg.x,
+              ey: tg.y,
+              t: 0,
+              dur: 0.7,
+              amt: v,
+            });
+          if (texts.length < 25) texts.push({ x: cx, y: cy - 6, txt: "+" + fmt(v), life: 0.7 });
+          if (Math.random() < DUP) {
+            var a2 = Math.atan2(b.vy, b.vx) + (Math.random() < 0.5 ? 0.6 : -0.6);
+            addBall(b.x, b.y, Math.cos(a2) * SPEED, Math.sin(a2) * SPEED);
+          }
+          updLeft();
+          var leftN = giftsLeft();
+          // near the end the tunnel walls crumble so the balls reach the last pockets fast
+          if (!wallsGone && leftN < bricks.length * 0.35) {
+            wallsGone = true;
+            walls.forEach(function (w) {
+              if (!w.lining) return;
+              var n = Math.max(2, Math.round((w.w + w.h) / 14));
+              for (var q = 0; q < n && parts.length < 260; q++)
+                parts.push({
+                  x: w.x + Math.random() * w.w,
+                  y: w.y + Math.random() * w.h,
+                  vx: (Math.random() - 0.5) * 220,
+                  vy: -Math.random() * 200,
+                  life: 0.7,
+                  c: "#a9adb8",
+                });
+            });
+            walls = walls.filter(function (w) {
+              return !w.lining;
+            });
+            tunIdx = {};
+            balls.forEach(function (bb) {
+              bb.free = true;
+            });
+          }
+          if (leftN === 0) {
+            playing = "done";
+          }
+        }
+
+        /* ---------- input ---------- */
+        var dragging = false;
+        function px(e) {
+          var r = stage.getBoundingClientRect();
+          return (e.clientX - r.left) / SC;
+        }
+        function clampPad(x) {
+          return Math.max(pad.w / 2 + 4, Math.min(W - pad.w / 2 - 4, x));
+        }
+        $("game").addEventListener("pointerdown", function (e) {
+          if (e.target.closest("#next")) return;
+          dragging = true;
+          pad.x = clampPad(px(e));
+          waiting = false;
+        });
+        window.addEventListener("pointermove", function (e) {
+          if (dragging) {
+            pad.x = clampPad(px(e));
+            waiting = false;
+          }
+        });
+        window.addEventListener("pointerup", function () {
+          dragging = false;
+        });
+        $("next").addEventListener("pointerdown", function (e) {
+          e.stopPropagation();
+        });
+        $("next").addEventListener("click", function (e) {
+          e.stopPropagation();
+          startLevel((LV + 1) % LEVELS.length);
+        });
+
+        /* ---------- helpers ---------- */
+        function fmt(n) {
+          return Math.round(n)
+            .toString()
+            .replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+        function balTarget() {
+          var r = document.querySelector("#bal img").getBoundingClientRect(),
+            s = stage.getBoundingClientRect();
+          return {
+            x: (r.left + r.width / 2 - s.left) / SC,
+            y: (r.top + r.height / 2 - s.top) / SC,
+          };
+        }
+        function bump() {
+          var b = $("bal");
+          b.classList.remove("bump");
+          void b.offsetWidth;
+          b.classList.add("bump");
+        }
+
+        /* ---------- update ---------- */
+        var wallFx = [];
+        function wallHit(b) {
+          var vx = b.vx,
+            vy = b.vy;
+          aim(b);
+          if (b.y < FIELD_BOTTOM && Math.random() < WDUP) {
+            addBall(b.x, b.y, vx, vy);
+          }
+          if (b.y < FIELD_BOTTOM && wallFx.length < 40) wallFx.push({ x: b.x, y: b.y, life: 0.25 });
+        }
+        function step(dt) {
+          var L = WALL,
+            Rr = 540 - WALL,
+            Tp = TOP + WALL;
+          for (var i = balls.length - 1; i >= 0; i--) {
+            var b = balls[i];
+            b.x += b.vx * dt;
+            b.y += b.vy * dt;
+            if (b.x < L + R) {
+              b.x = L + R;
+              b.vx = Math.abs(b.vx);
+              wallHit(b);
+            }
+            if (b.x > Rr - R) {
+              b.x = Rr - R;
+              b.vx = -Math.abs(b.vx);
+              wallHit(b);
+            }
+            if (b.y < Tp + R) {
+              b.y = Tp + R;
+              b.vy = Math.abs(b.vy);
+            }
+            if (
+              b.vy > 0 &&
+              b.y + R > pad.y &&
+              b.y < pad.y + pad.h + 6 &&
+              b.x > pad.x - pad.w / 2 - R &&
+              b.x < pad.x + pad.w / 2 + R
+            ) {
+              var off = (b.x - pad.x) / (pad.w / 2),
+                a = -Math.PI / 2 + Math.max(-1, Math.min(1, off)) * 1.05;
+              b.vx = Math.cos(a) * SPEED;
+              b.vy = Math.sin(a) * SPEED;
+              b.y = pad.y - R;
+              padGlow = 1;
+              // weak, hidden assist: nudge the natural bounce a little towards the target
+              var nx = b.vx,
+                ny = b.vy;
+              aim(b, true);
+              var as = startAssist ? 1 : ASSIST,
+                wx = nx * (1 - as) + b.vx * as,
+                wy = ny * (1 - as) + b.vy * as,
+                wd = Math.hypot(wx, wy) || 1;
+              b.vx = (wx / wd) * SPEED;
+              b.vy = (wy / wd) * SPEED;
+            }
+            if (b.y > H - WALL - R) {
+              b.y = H - WALL - R;
+              b.vy = -Math.abs(b.vy);
+              aim(b);
+            }
+            for (var j = 0; j < walls.length; j++) {
+              var w = walls[j];
+              var cx = Math.max(w.x, Math.min(b.x, w.x + w.w)),
+                cy = Math.max(w.y, Math.min(b.y, w.y + w.h)),
+                dx = b.x - cx,
+                dy = b.y - cy;
+              if (dx * dx + dy * dy >= R * R) continue;
+              if (Math.abs(dx) > Math.abs(dy)) {
+                b.vx = dx > 0 ? Math.abs(b.vx) : -Math.abs(b.vx);
+                b.x = cx + (dx > 0 ? R : -R);
+              } else {
+                b.vy = dy > 0 ? Math.abs(b.vy) : -Math.abs(b.vy);
+                b.y = cy + (dy > 0 ? R : -R);
+              }
+              // bounced off the bottom line right next to the entrance -> straight into it
+              if (w.base && Math.abs(b.x - LEVELS[LV].gap) < 75 && b.y > FIELD_BOTTOM) {
+                toGap(b);
+                continue;
+              }
+              wallHit(b);
+            }
+            // light pull towards the entrance when a ball is flying up very close to it
+            if (b.vy < 0 && b.y > FIELD_BOTTOM && !b.free) {
+              var gdx = LEVELS[LV].gap - b.x,
+                gdy = FIELD_BOTTOM - 20 - b.y;
+              if (gdx * gdx + gdy * gdy < 110 * 110) {
+                var gd = Math.hypot(gdx, gdy) || 1,
+                  k2 = Math.min(1, dt * 7);
+                var nvx = b.vx + ((gdx / gd) * SPEED - b.vx) * k2,
+                  nvy = b.vy + ((gdy / gd) * SPEED - b.vy) * k2,
+                  nd = Math.hypot(nvx, nvy) || 1;
+                b.vx = (nvx / nd) * SPEED;
+                b.vy = (nvy / nd) * SPEED;
+              }
+            }
+            if (b.y > FIELD_BOTTOM + R) {
+              b.free = false;
+              b.ti = -1;
+              continue;
+            }
+            var ti = tunIdx[cellIndex(b.x, b.y)];
+            if (ti !== undefined) {
+              if (!b.free && ti > (b.ti === undefined ? -1 : b.ti)) guide(b);
+            } else if (b.ti === tunPath.length - 1) b.free = true;
+            if (cellVal(b.x + (b.vx > 0 ? R : -R), b.y) === -2) {
+              b.vx = -b.vx;
+              wallHit(b);
+              continue;
+            }
+            if (cellVal(b.x, b.y + (b.vy > 0 ? R : -R)) === -2) {
+              b.vy = -b.vy;
+              wallHit(b);
+              continue;
+            }
+            var ix = brickAt(b.x + (b.vx > 0 ? R : -R), b.y);
+            if (ix >= 0) {
+              b.vx = -b.vx;
+              hitBrick(ix, b);
+              continue;
+            }
+            var iy = brickAt(b.x, b.y + (b.vy > 0 ? R : -R));
+            if (iy >= 0) {
+              b.vy = -b.vy;
+              hitBrick(iy, b);
+            }
+          }
+        }
+        function update(dt) {
+          T += dt;
+          for (var bi = 0; bi < balls.length; bi++) {
+            var tb = balls[bi];
+            tb.tr.unshift(tb.x, tb.y);
+            if (tb.tr.length > 10) tb.tr.length = 10;
+          }
+          for (bi = dying.length - 1; bi >= 0; bi--) {
+            dying[bi].life -= dt;
+            if (dying[bi].life <= 0) dying.splice(bi, 1);
+          }
+          for (bi = 0; bi < bricks.length; bi++)
+            if (bricks[bi].wob > 0) bricks[bi].wob = Math.max(0, bricks[bi].wob - dt * 6);
+          comboT -= dt;
+          if (comboT <= 0) combo = 0;
+          comboPop = Math.max(0, comboPop - dt * 6);
+          padGlow = Math.max(0, padGlow - dt * 4);
+          if (playing === true && !waiting && balls.length === 0) {
+            respawn -= dt;
+            if (respawn <= 0) {
+              launch(-0.25);
+              launch(0.25);
+              respawn = 0.5;
+            }
+          }
+          for (var s = 0; s < 3; s++) step(dt / 3);
+          for (var i = 0; i < bricks.length; i++)
+            if (bricks[i].sc < 1 && T > bricks[i].d)
+              bricks[i].sc = Math.min(1, bricks[i].sc + dt * 5);
+          for (i = parts.length - 1; i >= 0; i--) {
+            var p = parts[i];
+            p.life -= dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vy += 700 * dt;
+            if (p.life <= 0) parts.splice(i, 1);
+          }
+          for (i = wallFx.length - 1; i >= 0; i--) {
+            wallFx[i].life -= dt;
+            if (wallFx[i].life <= 0) wallFx.splice(i, 1);
+          }
+          for (i = flashes.length - 1; i >= 0; i--) {
+            flashes[i].life -= dt;
+            if (flashes[i].life <= 0) flashes.splice(i, 1);
+          }
+          for (i = texts.length - 1; i >= 0; i--) {
+            texts[i].life -= dt;
+            texts[i].y -= 50 * dt;
+            if (texts[i].life <= 0) texts.splice(i, 1);
+          }
+          for (i = flies.length - 1; i >= 0; i--) {
+            var f = flies[i];
+            f.t += dt;
+            if (f.t >= f.dur) {
+              credited += f.amt;
+              flies.splice(i, 1);
+              bump();
+            }
+          }
+          if (shownBal < credited) {
+            shownBal = Math.min(credited, shownBal + Math.max(30, (credited - shownBal) * 10 * dt));
+            $("balv").textContent = fmt(shownBal);
+          }
+        }
+
+        /* ---------- draw ---------- */
+        var wallPat = null;
+        function wallPattern() {
+          if (wallPat) return wallPat;
+          var c = mk(12, 12),
+            g = c.getContext("2d");
+          g.fillStyle = "#23252e";
+          g.fillRect(0, 0, 12, 12);
+          g.fillStyle = "#a7abb6";
+          g.fillRect(1, 1, 10, 10);
+          g.fillStyle = "#c9ccd4";
+          g.fillRect(1, 1, 10, 2);
+          wallPat = ctx.createPattern(c, "repeat");
+          return wallPat;
+        }
+        function drawWall(x, y, w, h, dir) {
+          var g =
+            dir === "v"
+              ? ctx.createLinearGradient(x, 0, x + w, 0)
+              : ctx.createLinearGradient(0, y, 0, y + h);
+          g.addColorStop(0, "#4b4f5c");
+          g.addColorStop(0.35, "#a3a8b6");
+          g.addColorStop(0.6, "#8a8f9d");
+          g.addColorStop(1, "#3d404b");
+          ctx.fillStyle = g;
+          ctx.fillRect(x, y, w, h);
+          ctx.fillStyle = "rgba(0,0,0,.25)";
+          if (dir === "v") {
+            for (var yy = y + 30; yy < y + h; yy += 60) ctx.fillRect(x, yy, w, 2);
+          } else {
+            for (var xx = x + 30; xx < x + w; xx += 60) ctx.fillRect(xx, y, 2, h);
+          }
+        }
+        var dotPat = null;
+        function dotPattern() {
+          if (dotPat) return dotPat;
+          var c = mk(5, 5),
+            g = c.getContext("2d");
+          g.fillStyle = "#1b1c22";
+          g.fillRect(0, 0, 5, 5);
+          g.fillStyle = "#a9adb8";
+          g.fillRect(0, 0, 4, 4);
+          dotPat = ctx.createPattern(c, "repeat");
+          return dotPat;
+        }
+        function easeBack(x) {
+          var c1 = 1.70158,
+            c3 = c1 + 1;
+          return x >= 1 ? 1 : 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+        }
+        function draw() {
+          ctx.setTransform(K, 0, 0, K, 0, 0);
+          ctx.fillStyle = "#14141c";
+          ctx.fillRect(0, 0, W, H);
+          var bgx = 270 + Math.sin(T * 0.5) * 160,
+            bgy = GY + 260 + Math.cos(T * 0.4) * 120;
+          var bgg = ctx.createRadialGradient(bgx, bgy, 0, bgx, bgy, 380);
+          bgg.addColorStop(0, "rgba(120,70,255,.16)");
+          bgg.addColorStop(1, "rgba(120,70,255,0)");
+          ctx.fillStyle = bgg;
+          ctx.fillRect(0, 0, W, H);
+          // frame walls (all 4 sides)
+          drawWall(0, TOP, WALL, H - TOP, "v");
+          drawWall(540 - WALL, TOP, WALL, H - TOP, "v");
+          drawWall(0, TOP, 540, WALL, "h");
+          drawWall(0, H - WALL, 540, WALL, "h");
+          // grey wall cells
+          ctx.fillStyle = wallPattern();
+          for (var wc = 0; wc < wcells.length; wc++)
+            ctx.fillRect(wcells[wc].x, wcells[wc].y, CW + GAP, CH + GAP);
+          // inner walls
+          for (var wi = 0; wi < walls.length; wi++) {
+            var ww = walls[wi];
+            ctx.fillStyle = dotPattern();
+            ctx.fillRect(ww.x, ww.y, ww.w, ww.h);
+          }
+          // bricks
+          for (var i = 0; i < bricks.length; i++) {
+            var k = bricks[i];
+            if (!k.alive) continue;
+            var sc = easeBack(k.sc);
+            if (sc <= 0) continue;
+            var wb = k.wob || 0,
+              ws = 1 + Math.sin(wb * 9) * wb * 0.12;
+            var w = CW * sc * ws,
+              h = CH * sc * ws,
+              ox = wb ? k.wdx * wb : 0,
+              oy = wb ? k.wdy * wb : 0;
+            ctx.drawImage(
+              brickSprite(k.color, k.gift),
+              k.x + (CW - w) / 2 + ox,
+              k.y + (CH - h) / 2 + oy,
+              w,
+              h,
+            );
+          }
+          for (i = 0; i < dying.length; i++) {
+            var dk = dying[i].k,
+              dl = dying[i].life / 0.25,
+              dsz = 1 + (1 - dl) * 0.6;
+            ctx.globalAlpha = dl;
+            var dw = CW * dsz,
+              dh = CH * dsz;
+            ctx.drawImage(
+              brickSprite(dk.color, dk.gift),
+              dk.x + (CW - dw) / 2,
+              dk.y + (CH - dh) / 2,
+              dw,
+              dh,
+            );
+          }
+          ctx.globalAlpha = 1;
+          for (i = 0; i < flashes.length; i++) {
+            var fl = flashes[i],
+              gr = 1 + (1 - fl.life / 0.22) * 0.3;
+            ctx.globalAlpha = fl.life / 0.22;
+            ctx.fillStyle = "#fff";
+            ctx.fillRect(fl.x - (CW * (gr - 1)) / 2, fl.y - (CH * (gr - 1)) / 2, CW * gr, CH * gr);
+          }
+          ctx.globalAlpha = 1;
+          for (i = 0; i < parts.length; i++) {
+            var p = parts[i];
+            ctx.globalAlpha = Math.min(1, p.life * 2);
+            ctx.fillStyle = p.c;
+            ctx.fillRect(p.x - 3, p.y - 3, 6, 6);
+          }
+          ctx.globalAlpha = 1;
+          // wall bounce sparks
+          ctx.strokeStyle = "#ffffff";
+          for (i = 0; i < wallFx.length; i++) {
+            var wf = wallFx[i];
+            ctx.globalAlpha = wf.life * 4;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(wf.x, wf.y, 6 + (1 - wf.life / 0.25) * 16, 0, 7);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+          // paddle
+          if (padGlow > 0) {
+            ctx.globalAlpha = padGlow * 0.5;
+            ctx.fillStyle = "#ffb08a";
+            rrect(ctx, pad.x - pad.w / 2 - 8, pad.y - 8, pad.w + 16, pad.h + 16, (pad.h + 16) / 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+          ctx.fillStyle = padGlow > 0.5 ? "#ffffff" : "#ff6b4a";
+          rrect(ctx, pad.x - pad.w / 2, pad.y, pad.w, pad.h, pad.h / 2);
+          ctx.fill();
+          // balls resting on the paddle until it moves
+          if (waiting && playing === true) {
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            var hy = pad.y - HOVER + Math.sin(T * 4) * 5;
+            ctx.arc(pad.x - 14, hy, R, 0, 6.3);
+            ctx.moveTo(pad.x + 14 + R, hy);
+            ctx.arc(pad.x + 14, hy, R, 0, 6.3);
+            ctx.fill();
+          }
+          // balls
+          ctx.lineCap = "round";
+          for (var cI = 0; cI < 4; cI++) {
+            ctx.strokeStyle = BCOL[cI];
+            ctx.globalAlpha = 0.35;
+            ctx.lineWidth = R * 1.3;
+            ctx.beginPath();
+            for (i = 0; i < balls.length; i++) {
+              var tb2 = balls[i];
+              if (tb2.col !== cI || tb2.tr.length < 4) continue;
+              ctx.moveTo(tb2.x, tb2.y);
+              ctx.lineTo(tb2.tr[tb2.tr.length - 2], tb2.tr[tb2.tr.length - 1]);
+            }
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = BCOL[cI];
+            ctx.beginPath();
+            for (i = 0; i < balls.length; i++) {
+              var b = balls[i];
+              if (b.col !== cI) continue;
+              ctx.moveTo(b.x + R, b.y);
+              ctx.arc(b.x, b.y, R, 0, 6.3);
+            }
+            ctx.fill();
+          }
+          // combo + ball counter
+          if (combo >= 5) {
+            var cs = 1 + comboPop * 0.35;
+            ctx.save();
+            ctx.translate(270, FIELD_BOTTOM + 60);
+            ctx.scale(cs, cs);
+            ctx.textAlign = "center";
+            ctx.font = "900 34px -apple-system,Segoe UI,Roboto,Arial";
+            ctx.lineWidth = 6;
+            ctx.strokeStyle = "#2a0a3a";
+            ctx.strokeText("COMBO x" + combo, 0, 0);
+            ctx.fillStyle = combo > 40 ? "#ff5c8a" : combo > 15 ? "#25f4ee" : "#ffd76a";
+            ctx.fillText("COMBO x" + combo, 0, 0);
+            ctx.restore();
+          }
+          if (balls.length > 2) {
+            ctx.textAlign = "left";
+            ctx.font = "800 16px -apple-system,Segoe UI,Roboto,Arial";
+            ctx.fillStyle = "rgba(255,255,255,.7)";
+            ctx.fillText("● ×" + balls.length, WALL + 8, H - WALL - 12);
+          }
+          // texts
+          ctx.textAlign = "center";
+          ctx.font = "900 18px -apple-system,Segoe UI,Roboto,Arial";
+          for (i = 0; i < texts.length; i++) {
+            var t = texts[i];
+            ctx.globalAlpha = Math.min(1, t.life * 2);
+            ctx.lineWidth = 5;
+            ctx.strokeStyle = "#2a1a00";
+            ctx.strokeText(t.txt, t.x, t.y);
+            ctx.fillStyle = "#ffd76a";
+            ctx.fillText(t.txt, t.x, t.y);
+          }
+          ctx.globalAlpha = 1;
+          for (i = 0; i < flies.length; i++) {
+            var f = flies[i],
+              u = f.t / f.dur,
+              e = u * u * (3 - 2 * u),
+              v = 1 - e;
+            var fx = v * v * f.sx + 2 * v * e * f.cx + e * e * f.ex,
+              fy = v * v * f.sy + 2 * v * e * f.cy + e * e * f.ey,
+              fs = 50 - u * 18;
+            ctx.drawImage(im[f.k], fx - fs / 2, fy - fs / 2, fs, fs);
+          }
+        }
+
+        var last = 0;
+        function loop(ts) {
+          var dt = Math.min(0.033, (ts - last) / 1000 || 0);
+          last = ts;
+          if ($("game").classList.contains("on")) {
+            update(dt);
+            draw();
+          }
+          requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+
+        /* ---------- claim flow ---------- */
+        function openWin() {
+          flies = [];
+          credited = balance;
+          shownBal = balance;
+          $("balv").textContent = fmt(balance);
+          $("wamt").textContent = fmt(balance);
+          checkNick();
+          $("win").classList.add("on");
+        }
+        $("bal").addEventListener("click", function (e) {
+          e.stopPropagation();
+          if ($("load").classList.contains("on")) return;
+          if ($("acct").classList.contains("on")) {
+            fullReset();
+            return;
+          }
+          dragging = false;
+          openWin();
+        });
+        $("wclose").addEventListener("click", function () {
+          try {
+            document.activeElement.blur();
+          } catch (_) {}
+          $("win").classList.remove("on");
+        });
+        var A1 = [
+          "lucky",
+          "pro",
+          "its",
+          "real",
+          "the",
+          "mr",
+          "miss",
+          "king",
+          "queen",
+          "dark",
+          "ice",
+          "fire",
+          "tiny",
+          "super",
+          "vibe",
+          "sweet",
+          "crazy",
+          "golden",
+        ];
+        var A2 = [
+          "gamer",
+          "sofia",
+          "max",
+          "lili",
+          "alex",
+          "nika",
+          "tom",
+          "emma",
+          "leo",
+          "mia",
+          "jake",
+          "ava",
+          "noah",
+          "zoe",
+          "kira",
+          "dan",
+          "luna",
+          "ryan",
+        ];
+        function genNick() {
+          var r = Math.random,
+            a = A1[Math.floor(r() * A1.length)],
+            b = A2[Math.floor(r() * A2.length)],
+            d = Math.floor(r() * 9000 + 100),
+            v = Math.floor(r() * 4);
+          if (v === 0) return a + "." + b + d;
+          if (v === 1) return b + "_" + a + (d % 100);
+          if (v === 2) return "user" + Math.floor(r() * 90000000 + 10000000);
+          return b + a + d;
+        }
+        function checkNick() {
+          $("claim").disabled = $("nick").value.trim().length < 2;
+        }
+        $("nick").addEventListener("input", function () {
+          this.value = this.value.replace(/[^a-zA-Z0-9._]/g, "");
+          checkNick();
+        });
+        $("paste").addEventListener("click", function (e) {
+          e.preventDefault();
+          $("nick").value = genNick();
+          checkNick();
+        });
+        $("nick").addEventListener("blur", function () {
+          setTimeout(fit, 250);
+        });
+
+        var AVC = [
+          "linear-gradient(135deg,#fe2c55,#ff8a00)",
+          "linear-gradient(135deg,#25f4ee,#3b5bff)",
+          "linear-gradient(135deg,#a855f7,#fe2c55)",
+          "linear-gradient(135deg,#12c46b,#25f4ee)",
+        ];
+        $("claim").addEventListener("click", function () {
+          var n = $("nick").value.trim();
+          if (n.length < 2) return;
+          try {
+            document.activeElement.blur();
+          } catch (_) {}
+          playing = false;
+          var bg = AVC[Math.floor(Math.random() * AVC.length)],
+            L = n.charAt(0).toUpperCase();
+          $("lav").style.background = bg;
+          $("lav").textContent = L;
+          $("aav").style.background = bg;
+          $("aav").textContent = L;
+          $("lnick").textContent = "@" + n;
+          $("anick").textContent = "@" + n;
+          show("load");
+          var steps = [
+            [0, "Searching account..."],
+            [30, "Account found ✓"],
+            [55, "Sending " + fmt(balance) + " coins..."],
+            [88, "Confirming transfer..."],
+            [100, "Done ✓"],
+          ];
+          var st = performance.now(),
+            dur = 1500;
+          (function tick() {
+            var p = Math.min(100, ((performance.now() - st) / dur) * 100);
+            $("lbar").style.width = p + "%";
+            $("lpct").textContent = Math.floor(p) + "%";
+            for (var i = steps.length - 1; i >= 0; i--)
+              if (p >= steps[i][0]) {
+                $("lstep").textContent = steps[i][1];
+                break;
+              }
+            if (p < 100) requestAnimationFrame(tick);
+            else setTimeout(openAcct, 200);
+          })();
+        });
+
+        function buildList() {
+          var h =
+            '<div class="row"><div class="ic"><img src="' +
+            IMG.coin +
+            '"></div><div class="t"><b>Game rewards</b><span>Just now</span></div><div class="v">+' +
+            fmt(balance) +
+            "</div></div>";
+          var agg = {},
+            ord = [];
+          earned.forEach(function (e) {
+            if (!agg[e.k]) {
+              agg[e.k] = { n: 0, v: 0 };
+              ord.push(e.k);
+            }
+            agg[e.k].n++;
+            agg[e.k].v += e.val;
+          });
+          ord.forEach(function (k) {
+            var a = agg[k];
+            h +=
+              '<div class="row"><div class="ic"><img src="' +
+              IMG[k] +
+              '"></div><div class="t"><b>' +
+              GNAME[k] +
+              " ×" +
+              a.n +
+              '</b><span>Just now</span></div><div class="v">+' +
+              fmt(a.v) +
+              "</div></div>";
+          });
+          $("alist").innerHTML = h;
+        }
+        function openAcct() {
+          show("acct");
+          buildList();
+          var target = balance,
+            st = performance.now();
+          $("aamt").textContent = "0";
+          $("aplus").textContent = "+" + fmt(balance) + " added";
+          $("oktxt").textContent = fmt(balance) + " coins added";
+          setTimeout(function () {
+            $("aplus").classList.add("on");
+            (function cnt() {
+              var p = Math.min(1, Math.max(0, (performance.now() - st - 300) / 1500)),
+                e = 1 - Math.pow(1 - p, 3);
+              $("aamt").textContent = fmt(target * e);
+              if (p < 1) requestAnimationFrame(cnt);
+              else $("okbox").classList.add("on");
+            })();
+          }, 300);
+        }
+        function fullReset() {
+          balance = 0;
+          credited = 0;
+          shownBal = 0;
+          earned = [];
+          done = {};
+          $("balv").textContent = "0";
+          $("nick").value = "";
+          $("claim").disabled = true;
+          $("aplus").classList.remove("on");
+          $("okbox").classList.remove("on");
+          show("game");
+          startLevel(0);
+        }
+        $("back").addEventListener("click", fullReset);
+        $("acard").addEventListener("click", fullReset);
+
+        var done = {};
+        function buildMenu() {}
+        startLevel(0);
+      })();
+    </script>
+  </body>
+</html>
